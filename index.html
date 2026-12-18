@@ -48,7 +48,6 @@
   .link .ico{width:28px;height:28px;border-radius:8px;flex:none;background:rgba(127,127,127,.12);display:grid;place-items:center;overflow:hidden}
   .link .ico img{width:20px;height:20px}
   .link .t{flex:1}
-  .link .tag{font-size:12px;font-weight:500;opacity:.7}
 
   /* Thumbnail card */
   .link.card{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0}
@@ -394,7 +393,6 @@ function renderHub() {
   const list = el("div", { class: "links" });
   CONFIG.links.filter(l => l.visible).forEach(l => {
     const u = parse(l.url);
-    const s = u && /^https?:$/.test(u.protocol) && appScheme(u);
     const a = el("a", { class: "link" + (l.thumbnail ? " card" : ""), href: l.url, rel: "noopener" });
     const row = el("span", { class: l.thumbnail ? "row" : "" });
     if (l.thumbnail) {
@@ -411,7 +409,6 @@ function renderHub() {
       row.appendChild(el("span", { class: "ico" }, img));
     }
     row.appendChild(el("span", { class: "t" }, l.title));
-    if (s) row.appendChild(el("span", { class: "tag" }, "opens " + s.app));
     if (l.thumbnail) a.appendChild(row); else while (row.firstChild) a.appendChild(row.firstChild);
     a.addEventListener("click", e => { e.preventDefault(); openSmart(l.url); });
     list.appendChild(a);
