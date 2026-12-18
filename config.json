@@ -1,8 +1,8 @@
 {
   "profile": {
-    "name": "Your Name",
-    "bio": "One line about who you are",
-    "logo": "",
+    "name": "IIHMR Startups",
+    "bio": "Healthcare Startups Accelerator",
+    "logo": "assets/logo-20261218-180939-fxc7.png",
     "logoStyle": "circle"
   },
   "theme": {
@@ -13,18 +13,33 @@
   },
   "links": [
     {
-      "title": "Register here (Google Form)",
-      "url": "https://forms.gle/REPLACE_ME",
-      "slug": "form",
+      "title": "Saamarthya 7.0 | Apply Here",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLSciJ_muJ8zVhIYUuuJr6FX9OT2wsQ3Ij23_Z_GnehlFiPx_kA/viewform",
+      "slug": "saamarthya-7-0-apply-here",
+      "thumbnail": "assets/thumb-20261218-181107-1v8f.jpg",
+      "visible": true
+    },
+    {
+      "title": "IIHMR Startups Website",
+      "url": "https://www.iihmrstartups.com",
+      "slug": "iihmr-startups-website",
       "thumbnail": "",
       "visible": true
     },
     {
-      "title": "Watch on YouTube",
-      "url": "https://www.youtube.com/@YouTube",
-      "slug": "yt",
-      "thumbnail": "",
+      "title": "The Future of Healthcare AI | Shibu Vijayan | Qure.ai | Jigyasa Ep. 2",
+      "url": "https://youtu.be/ZmPZDObUrvY?si=ReWZlf-cb-RlTXE7",
+      "slug": "shibu-vijayan-qure-ai-jigyasa-",
+      "thumbnail": "https://i.ytimg.com/vi/ZmPZDObUrvY/hqdefault.jpg",
+      "visible": true
+    },
+    {
+      "title": "India's last mile vaccine delivery | Mayur Shetty |  Jigyasa Ep.1",
+      "url": "https://youtu.be/DzSClGs6r-0?si=646X9C8nW0Ho0460",
+      "slug": "india-s-last-mile-vaccine-deli",
+      "thumbnail": "https://i.ytimg.com/vi/DzSClGs6r-0/hqdefault.jpg",
       "visible": true
     }
-  ]
+  ],
+  "updated": "2026-12-18T18:15:38.791Z"
 }
