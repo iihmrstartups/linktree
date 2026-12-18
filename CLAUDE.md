@@ -9,7 +9,7 @@ Admin (Google Apps Script web app)  --GitHub Contents API-->  repo: config.json 
                                                                     |
 Visitors  -->  GitHub Pages (index.html)  --fetch-->  config.json, assets/*
 ```
-- **Public page:** `index.html`, served by GitHub Pages from repo `iihmrstartups-dev/links` (branch `main`, root). Live URL: https://iihmrstartups-dev.github.io/links/
+- **Public page:** `index.html`, served by GitHub Pages from repo `iihmrstartups/links` (branch `main`, root). Live URL: https://iihmrstartups.github.io/links/
 - **Data:** `config.json` (profile, theme, links). Images live in `assets/`. YouTube thumbnails are hotlinked from `i.ytimg.com`, not stored.
 - **Admin:** `apps-script/Code.gs` + `apps-script/Admin.html`, deployed as an Apps Script web app (Execute as: Me, Access: Only myself). It commits to the repo using a fine-grained GitHub token stored in **Script Properties**.
 - Visitors never touch Apps Script. The public page must keep working even if Apps Script is down.
