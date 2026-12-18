@@ -1,0 +1,5 @@
+.clasprc.json
+.env
+*.token
+node_modules/
+.DS_Store

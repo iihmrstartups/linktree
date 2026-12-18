@@ -1,0 +1,6 @@
+# GitHub Pages (Jekyll) settings: keep admin code and notes off the public site
+exclude:
+  - apps-script
+  - CLAUDE.md
+  - PROMPT.md
+  - README.md

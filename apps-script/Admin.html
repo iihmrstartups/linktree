@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link page admin</title>
+<style>
+  :root{--bg:#f4f5f8;--card:#fff;--ink:#16181d;--muted:#5b6270;--line:#dfe2ea;--blue:#2457d6;--blue-ink:#fff;
+    --red:#b42318;--red-bg:#fef3f2;--green:#067647;--green-bg:#ecfdf3;--amber-bg:#fffaeb;--amber:#93370d;--r:12px}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  button,input,textarea,select{font:inherit;color:inherit}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .hidden{display:none!important}
+  .hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+  .err{font-size:14px;color:var(--red);margin:6px 0 0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* Top bar */
+  .top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 20px}
+  .top h1{font-size:18px;margin:0}
+  .status{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:#eef0f4;color:var(--muted);margin-left:10px;white-space:nowrap}
+  .status.dirty{background:var(--amber-bg);color:var(--amber)}
+  .status.ok{background:var(--green-bg);color:var(--green)}
+  .titlebox{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* Buttons */
+  .btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+  .btn:hover{background:#f6f7fa}
+  .btn:focus-visible,input:focus-visible,textarea:focus-visible,.seg input:focus-visible+span,.icon:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+  .btn.primary:hover{background:#1d47b3}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.danger{color:var(--red)}
+  .btn.sm{min-height:44px;padding:7px 12px;font-size:14px}
+  .icon{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;font-size:18px;color:var(--muted)}
+  .icon:hover{background:#f6f7fa;color:var(--ink)}
+  .icon:disabled{opacity:.35;cursor:not-allowed}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* Layout */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:1180px;margin:0 auto;padding:20px}
+  @media(min-width:960px){.layout{grid-template-columns:minmax(0,1fr) 380px}.pcol{position:sticky;top:86px;align-self:start}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:18px}
+  .card h2{font-size:17px;margin:0 0 14px}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  label.l{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  input[type=text],input[type=url],textarea{width:100%;padding:10px 12px;min-height:44px;border:1px solid #c9ced9;border-radius:10px;background:#fff;font-size:16px}
+  textarea{resize:vertical;min-height:70px}
+  input.bad{border-color:var(--red);background:var(--red-bg)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+
+  /* Segmented control */
+  .seg{display:inline-flex;border:1px solid #c9ced9;border-radius:10px;overflow:hidden;flex-wrap:wrap}
+  .seg label{position:relative;cursor:pointer}
+  .seg input{position:absolute;opacity:0}
+  .seg span{display:block;padding:10px 14px;min-height:44px;font-size:15px;font-weight:600;border-right:1px solid #c9ced9}
+  .seg label:last-child span{border-right:0}
+  .seg input:checked+span{background:var(--blue);color:#fff}
+
+  /* Colour pickers */
+  .color{display:flex;align-items:center;gap:8px}
+  .color input[type=color]{width:48px;height:44px;border:1px solid #c9ced9;border-radius:10px;padding:3px;background:#fff;cursor:pointer}
+  .color input[type=text]{width:120px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+  .check input{width:20px;height:20px}
+
+  /* Logo */
+  .logo-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .logo-prev{width:88px;height:88px;border-radius:14px;border:1px dashed #c9ced9;display:grid;place-items:center;background:#fafbfc;overflow:hidden;color:var(--muted);font-size:13px;text-align:center}
+  .logo-prev img{width:100%;height:100%;object-fit:contain}
+
+  /* Links */
+  .lk{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;background:#fff}
+  .lk.off{background:#fafbfc}
+  .lk-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .lk-head .n{font-weight:700;color:var(--muted);width:26px}
+  .lk-head .name{flex:1 1 140px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tiny-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef0f4;color:var(--muted)}
+  .thumb-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .thumb-prev{width:160px;aspect-ratio:16/9;border-radius:10px;border:1px dashed #c9ced9;background:#fafbfc;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:4px}
+  .thumb-prev img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb-prev.has{padding:0;border-style:solid}
+  .thumb-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .empty{text-align:center;padding:28px 16px;color:var(--muted);border:1px dashed #c9ced9;border-radius:var(--r);margin-bottom:14px}
+  .short{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+
+  /* Alerts & toasts */
+  .alert{max-width:1180px;margin:16px auto 0;padding:14px 16px;border-radius:var(--r);border:1px solid;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .alert.e{background:var(--red-bg);border-color:#fecdca;color:var(--red)}
+  .alert.w{background:var(--amber-bg);border-color:#fedf89;color:var(--amber)}
+  .alert .msg{flex:1;min-width:240px}
+  .wrapA{padding:0 20px}
+  #toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,460px)}
+  .toast{background:#16181d;color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:100%}
+  .toast .msg{flex:1}
+  .toast button,.toast a{background:none;border:0;color:#a9c1ff;font-weight:700;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;text-decoration:none}
+
+  /* Skeleton */
+  .sk{background:#e8eaf0;border-radius:10px;animation:pl 1.2s ease-in-out infinite}
+  @keyframes pl{50%{opacity:.5}}
+
+  /* Phone preview — mirrors the public page */
+  .phone{border:10px solid #1c1e24;border-radius:34px;overflow:hidden;height:680px;max-height:calc(100vh - 140px);min-height:480px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  .pv{height:100%;overflow:auto;padding:22px 14px 30px;color:var(--p-ink);background:linear-gradient(180deg,var(--p-bg),var(--p-bg2));font-size:15px}
+  .pv .prof{text-align:center;margin:6px 0 18px}
+  .pv .lg{display:block;margin:0 auto 10px}
+  .pv .lg.circle{width:80px;height:80px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .pv .lg.plain{max-width:180px;max-height:80px;object-fit:contain}
+  .pv .ini{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;background:var(--p-accent);color:var(--p-accent-ink);display:grid;place-items:center;font-size:26px;font-weight:700}
+  .pv h3{font-size:19px;margin:0 0 3px}
+  .pv .bio{color:var(--p-muted);margin:0;white-space:pre-line;font-size:14px}
+  .pv .ls{display:flex;flex-direction:column;gap:10px}
+  .pv .b{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:50px;border-radius:14px;background:var(--p-btn-bg);color:var(--p-btn-ink);border:1px solid var(--p-btn-line);font-weight:600}
+  .pv .b .ico{width:24px;height:24px;border-radius:7px;flex:none;background:rgba(127,127,127,.12);display:grid;place-items:center;overflow:hidden}
+  .pv .b .ico img{width:16px;height:16px}
+  .pv .b.cd{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0}
+  .pv .cd .th{position:relative;aspect-ratio:16/9;background:#000}
+  .pv .cd .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .pv .cd .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:36px;border-radius:10px;background:rgba(255,0,0,.92);display:grid;place-items:center}
+  .pv .cd .pl:after{content:"";border-style:solid;border-width:8px 0 8px 14px;border-color:transparent transparent transparent #fff;margin-left:3px}
+  .pv .cd .rw{padding:10px 14px}
+  .pv .ft{text-align:center;color:var(--p-muted);font-size:11px;margin-top:22px}
+  .pv .none{text-align:center;color:var(--p-muted);font-size:14px;padding:14px;border:1px dashed currentColor;border-radius:12px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="titlebox"><h1>Link page admin</h1><span id="status" class="status">Loading…</span></div>
+  <div class="actions">
+    <a id="viewLive" class="btn" href="#" target="_blank" rel="noopener">View live page ↗</a>
+    <button id="publish" class="btn primary" type="button" disabled>Publish changes</button>
+  </div>
+</header>
+
+<div class="wrapA"><div id="alert" class="alert hidden" role="alert"></div></div>
+
+<div class="layout">
+  <main id="editor">
+    <div class="card"><div class="sk" style="height:22px;width:40%;margin-bottom:16px"></div><div class="sk" style="height:44px;margin-bottom:12px"></div><div class="sk" style="height:44px"></div></div>
+    <div class="card"><div class="sk" style="height:22px;width:30%;margin-bottom:16px"></div><div class="sk" style="height:120px"></div></div>
+    <p class="hint" style="text-align:center">Loading your page from GitHub…</p>
+  </main>
+  <aside class="pcol" aria-label="Preview">
+    <div class="phone"><div class="pv" id="pv"></div></div>
+    <p class="hint" style="text-align:center">Live preview. Visitors see this after you publish.</p>
+  </aside>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="filePick" accept="image/png,image/jpeg,image/webp" class="sr" tabindex="-1" aria-hidden="true">
+
+<template id="editorTpl">
+  <section class="card" aria-labelledby="h-profile">
+    <h2 id="h-profile">Profile</h2>
+    <div class="field">
+      <span class="l" style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">Logo</span>
+      <div class="logo-row">
+        <div class="logo-prev" id="logoPrev">No logo</div>
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm" type="button" id="logoUp">Upload logo</button>
+            <button class="btn sm danger" type="button" id="logoRm">Remove</button>
+          </div>
+          <p class="hint">PNG with a transparent background works best. It's resized to 512 px.</p>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <span style="display:block;font-size:14px;font-weight:600;margin-bottom:6px" id="lf">Logo shape</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lf">
+        <label><input type="radio" name="logoStyle" value="circle"><span>Circle</span></label>
+        <label><input type="radio" name="logoStyle" value="plain"><span>As uploaded</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label class="l" for="name">Name</label>
+      <input type="text" id="name" maxlength="80" autocomplete="off">
+      <p class="err hidden" id="name-err">Enter a name for the top of your page.</p>
+    </div>
+    <div class="field">
+      <label class="l" for="bio">Bio <span class="hint" id="bioCount" style="font-weight:400"></span></label>
+      <textarea id="bio" maxlength="300" rows="2" placeholder="e.g. Healthcare startup accelerator, Jaipur"></textarea>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-look">
+    <h2 id="h-look">Appearance</h2>
+    <div class="grid2">
+      <div class="field">
+        <label class="l" for="bgHex">Background colour</label>
+        <div class="color"><input type="color" id="bg" aria-label="Pick background colour"><input type="text" id="bgHex" maxlength="7" spellcheck="false"></div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="grad"> Fade into a second colour</label>
+        <div class="color" id="bg2Row"><input type="color" id="bg2" aria-label="Pick second background colour"><input type="text" id="bg2Hex" maxlength="7" spellcheck="false" aria-label="Second background colour"></div>
+      </div>
+      <div class="field">
+        <label class="l" for="accentHex">Accent colour</label>
+        <div class="color"><input type="color" id="accent" aria-label="Pick accent colour"><input type="text" id="accentHex" maxlength="7" spellcheck="false"></div>
+        <p class="hint">Used for solid buttons and the initials circle.</p>
+      </div>
+    </div>
+    <div class="field">
+      <span style="display:block;font-size:14px;font-weight:600;margin-bottom:6px" id="bs">Button style</span>
+      <div class="seg" role="radiogroup" aria-labelledby="bs">
+        <label><input type="radio" name="buttonStyle" value="light"><span>White</span></label>
+        <label><input type="radio" name="buttonStyle" value="solid"><span>Accent colour</span></label>
+        <label><input type="radio" name="buttonStyle" value="outline"><span>Outline</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-links">
+    <h2 id="h-links">Links</h2>
+    <div id="links"></div>
+    <button class="btn" type="button" id="addLink">+ Add link</button>
+  </section>
+</template>
+
+<script>
+{
+/* ---------- state ---------- */
+const DEFAULT = {
+  profile: { name: "", bio: "", logo: "", logoStyle: "circle" },
+  theme: { background: "#f6f7fb", background2: "", accent: "#2f6df6", buttonStyle: "light" },
+  links: []
+};
+let cfg = null, sha = null, pageUrl = "", dirty = false, saving = false, uploading = 0;
+const localImg = {};               // freshly uploaded images, path -> data URL (GitHub Pages takes ~1 min to serve them)
+const touched = new Set();         // fields the user has left at least once
+let pickTarget = null;             // what the file picker is for: "logo" or a link object
+let uid = 0;
+const MAX_LINKS = 60;              // same limit as the server and the public page
+const DRAFT_KEY = "linkadmin-draft";
+
+const $ = id => document.getElementById(id);
+const run = (fn, ...args) => new Promise((res, rej) =>
+  google.script.run.withSuccessHandler(res)
+    .withFailureHandler(e => rej(new Error(String((e && e.message) || e).replace(/^(\w*Error:\s*)+/, ""))))[fn](...args));
+
+/* ---------- small helpers ---------- */
+function h(tag, attrs, kids) {
+  const n = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), attrs[k]);
+    else if (k === "text") n.textContent = attrs[k];
+    else if (attrs[k] !== false && attrs[k] != null) n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+  }
+  [].concat(kids == null ? [] : kids).forEach(c => c != null && n.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+  return n;
+}
+const isHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
+const clone = o => JSON.parse(JSON.stringify(o));
+function parseUrl(v) { try { return new URL(String(v).trim()); } catch (e) { return null; } }
+function validUrl(v) {
+  v = String(v || "").trim();
+  return /^(https?:\/\/[^\s"'<>\/?#]+\.[^\s"'<>]+|(mailto|tel):[^\s"'<>]+)$/i.test(v) && !!parseUrl(v);
+}
+function youtubeId(v) {
+  const u = parseUrl(v); if (!u) return null;
+  const host = u.hostname.replace(/^(www|m|music)\./, "");
+  if (host === "youtu.be") { const m = u.pathname.match(/^\/([\w-]{6,})/); return m ? m[1] : null; }
+  if (host === "youtube.com") {
+    const v = u.searchParams.get("v");
+    if (v) return /^[\w-]{6,}$/.test(v) ? v : null;
+    const m = u.pathname.match(/^\/(shorts|live|embed)\/([\w-]{6,})/);
+    if (m) return m[2];
+  }
+  return null;
+}
+const ytThumb = id => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+function imgSrc(p) { return !p ? "" : localImg[p] || (p.startsWith("assets/") ? pageUrl + p : p); }
+function slugify(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30); }
+function initials(n) { return String(n || "").split(/\s+/).filter(Boolean).slice(0, 2).map(s => Array.from(s)[0].toUpperCase()).join("") || "?"; }
+
+function toast(msg, action, ms) {
+  const t = h("div", { class: "toast", role: "status" }, [h("span", { class: "msg", text: msg })]);
+  if (action) t.appendChild(action.href ? h("a", { href: action.href, target: "_blank", rel: "noopener", text: action.label })
+                                         : h("button", { type: "button", text: action.label, onclick: () => { action.fn(); t.remove(); } }));
+  t.appendChild(h("button", { type: "button", "aria-label": "Dismiss", text: "✕", onclick: () => t.remove() }));
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), ms || 5000);
+}
+function showAlert(kind, msg, buttons) {
+  const a = $("alert"); a.className = "alert " + kind; a.innerHTML = "";
+  a.appendChild(h("div", { class: "msg", text: msg }));
+  const box = h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" });
+  (buttons || []).forEach(b => box.appendChild(h("button", { class: "btn sm", type: "button", text: b.label, onclick: b.fn })));
+  box.appendChild(h("button", { class: "btn sm", type: "button", text: "Dismiss", onclick: hideAlert }));
+  a.appendChild(box);
+}
+function hideAlert() { $("alert").className = "alert hidden"; }
+
+/* ---------- validation ---------- */
+function linkErrors(l, i) {
+  const e = {};
+  if (!l.title.trim()) e.title = "Enter the text for this button.";
+  if (!l.url.trim()) e.url = "Paste the link this button opens.";
+  else if (!validUrl(l.url)) e.url = "Use a full link starting with https:// (or mailto: / tel:).";
+  if (l.slug) {
+    if (!/^[a-z0-9-]{1,40}$/.test(l.slug)) e.slug = "Use only lowercase letters, numbers and hyphens.";
+    else if (cfg.links.some((o, j) => j !== i && o.slug === l.slug)) e.slug = "Another link already uses this short name.";
+  }
+  return e;
+}
+function countErrors() {
+  let n = cfg.profile.name.trim() ? 0 : 1;
+  cfg.links.forEach((l, i) => { n += Object.keys(linkErrors(l, i)).length; });
+  return n;
+}
+
+/* ---------- status / dirty ---------- */
+function setDirty(v) {
+  dirty = v;
+  if (v) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ sha, cfg })); } catch (e) {} }
+  else   { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  refreshStatus();
+}
+function refreshStatus() {
+  const s = $("status"), p = $("publish");
+  const errs = cfg ? countErrors() : 0;
+  if (saving) { s.className = "status"; s.textContent = "Publishing…"; }
+  else if (uploading) { s.className = "status"; s.textContent = "Uploading image…"; }
+  else if (dirty && errs) { s.className = "status dirty"; s.textContent = "Fix " + errs + " problem" + (errs > 1 ? "s" : "") + " to publish"; }
+  else if (dirty) { s.className = "status dirty"; s.textContent = "Unsaved changes"; }
+  else { s.className = "status ok"; s.textContent = "All changes published"; }
+  p.disabled = !dirty || saving || uploading > 0 || errs > 0;
+  p.innerHTML = "";
+  if (saving) p.append(h("span", { class: "spin", "aria-hidden": "true" }), "Publishing…");
+  else p.textContent = "Publish changes";
+}
+function changed() { setDirty(true); renderPreview(); }
+
+/* ---------- editor ---------- */
+function buildEditor() {
+  const ed = $("editor"); ed.innerHTML = "";
+  ed.appendChild($("editorTpl").content.cloneNode(true));
+
+  // profile
+  $("name").value = cfg.profile.name;
+  $("bio").value = cfg.profile.bio;
+  updateBioCount();
+  $("name").addEventListener("input", e => { cfg.profile.name = e.target.value; showNameErr(); changed(); });
+  $("name").addEventListener("blur", () => { touched.add("name"); showNameErr(); });
+  $("bio").addEventListener("input", e => { cfg.profile.bio = e.target.value; updateBioCount(); changed(); });
+  document.querySelectorAll('input[name=logoStyle]').forEach(r => {
+    r.checked = r.value === cfg.profile.logoStyle;
+    r.addEventListener("change", () => { cfg.profile.logoStyle = r.value; changed(); });
+  });
+  $("logoUp").onclick = () => pick("logo");
+  $("logoRm").onclick = () => {
+    const old = cfg.profile.logo; if (!old) return;
+    cfg.profile.logo = ""; renderLogo(); changed();
+    toast("Logo removed", { label: "Undo", fn: () => { cfg.profile.logo = old; renderLogo(); changed(); } });
+  };
+  renderLogo();
+
+  // appearance
+  bindColor("bg", "bgHex", () => cfg.theme.background, v => cfg.theme.background = v);
+  bindColor("accent", "accentHex", () => cfg.theme.accent, v => cfg.theme.accent = v);
+  bindColor("bg2", "bg2Hex", () => cfg.theme.background2 || "#dfe8ff", v => cfg.theme.background2 = v);
+  $("grad").checked = !!cfg.theme.background2;
+  $("bg2Row").classList.toggle("hidden", !cfg.theme.background2);
+  $("grad").addEventListener("change", e => {
+    cfg.theme.background2 = e.target.checked ? ($("bg2Hex").value && isHex($("bg2Hex").value) ? $("bg2Hex").value : "#dfe8ff") : "";
+    if (e.target.checked) { $("bg2").value = cfg.theme.background2; $("bg2Hex").value = cfg.theme.background2; }
+    $("bg2Row").classList.toggle("hidden", !e.target.checked); changed();
+  });
+  document.querySelectorAll('input[name=buttonStyle]').forEach(r => {
+    r.checked = r.value === cfg.theme.buttonStyle;
+    r.addEventListener("change", () => { cfg.theme.buttonStyle = r.value; changed(); });
+  });
+
+  $("addLink").onclick = () => {
+    if (cfg.links.length >= MAX_LINKS) { toast("You can have up to " + MAX_LINKS + " links. Delete one to add another."); return; }
+    cfg.links.push({ _id: ++uid, title: "", url: "", slug: "", thumbnail: "", visible: true });
+    renderLinks(); changed();
+    const last = document.querySelectorAll(".lk input[data-f=title]"); if (last.length) last[last.length - 1].focus();
+  };
+  renderLinks();
+}
+function showNameErr() {
+  const bad = touched.has("name") && !cfg.profile.name.trim();
+  $("name").classList.toggle("bad", bad); $("name").setAttribute("aria-invalid", bad);
+  $("name-err").classList.toggle("hidden", !bad);
+}
+function updateBioCount() { $("bioCount").textContent = "(" + $("bio").value.length + "/300)"; }
+function bindColor(pickId, textId, get, set) {
+  const p = $(pickId), t = $(textId);
+  p.value = get(); t.value = get();
+  p.addEventListener("input", () => { t.value = p.value; t.classList.remove("bad"); set(p.value); changed(); });
+  t.addEventListener("input", () => {
+    let v = t.value.trim(); if (v && v[0] !== "#") v = "#" + v;
+    const ok = isHex(v); t.classList.toggle("bad", !ok);
+    if (ok) { p.value = v; set(v.toLowerCase()); changed(); }
+  });
+  t.addEventListener("blur", () => { if (!isHex(t.value.trim().replace(/^([^#])/, "#$1"))) { t.value = get(); t.classList.remove("bad"); } });
+}
+function renderLogo() {
+  const b = $("logoPrev"); b.innerHTML = "";
+  if (cfg.profile.logo) b.appendChild(h("img", { src: imgSrc(cfg.profile.logo), alt: "Current logo" }));
+  else b.textContent = "No logo";
+  $("logoRm").disabled = !cfg.profile.logo;
+}
+
+function renderLinks() {
+  const box = $("links"); box.innerHTML = "";
+  if (!cfg.links.length) {
+    box.appendChild(h("div", { class: "empty" }, [h("strong", { text: "No links yet." }), h("br"), "Add your first link — a form, a YouTube video, WhatsApp, anything."]));
+    return;
+  }
+  cfg.links.forEach((l, i) => box.appendChild(linkEditor(l, i)));
+}
+
+function linkEditor(l, i) {
+  const n = cfg.links.length;
+  const nameEl = h("span", { class: "name", text: l.title || "Untitled link" });
+  const vis = h("input", { type: "checkbox", checked: l.visible, onchange: e => { l.visible = e.target.checked; wrap.classList.toggle("off", !l.visible); changed(); } });
+  const head = h("div", { class: "lk-head" }, [
+    h("span", { class: "n", text: String(i + 1) }), nameEl,
+    h("label", { class: "check", style: "min-height:44px;font-size:14px" }, [vis, "Show"]),
+    h("button", { class: "icon", type: "button", "aria-label": "Move up", disabled: i === 0, text: "↑", onclick: () => move(i, -1) }),
+    h("button", { class: "icon", type: "button", "aria-label": "Move down", disabled: i === n - 1, text: "↓", onclick: () => move(i, 1) }),
+    h("button", { class: "icon", type: "button", "aria-label": "Delete link", text: "✕", onclick: () => removeLink(i) })
+  ]);
+
+  const id = "l" + l._id;
+  const fieldTitle = field(l, i, "title", "Button text", "text", "e.g. Apply for Saamarthya", id);
+  const fieldUrl = field(l, i, "url", "Link", "url", "https://…", id);
+  const fieldSlug = field(l, i, "slug", "Short name (optional)", "text", "e.g. apply", id);
+  const shortHint = h("p", { class: "hint short" });
+  fieldSlug.appendChild(shortHint);
+
+  // thumbnail
+  const prev = h("div", { class: "thumb-prev" });
+  const btns = h("div", { class: "thumb-btns" });
+  const thumbField = h("div", { class: "field" }, [
+    h("span", { style: "display:block;font-size:14px;font-weight:600;margin-bottom:6px", text: "Thumbnail (optional)" }),
+    h("div", { class: "thumb-row" }, [prev, h("div", {}, [btns, h("p", { class: "hint", text: "With a thumbnail, this link shows as a big picture card." })])])
+  ]);
+
+  function refreshThumb() {
+    prev.innerHTML = ""; prev.classList.toggle("has", !!l.thumbnail);
+    if (l.thumbnail) prev.appendChild(h("img", { src: imgSrc(l.thumbnail), alt: "Thumbnail" }));
+    else prev.textContent = "No thumbnail";
+    btns.innerHTML = "";
+    const yt = youtubeId(l.url);
+    if (yt && l.thumbnail !== ytThumb(yt)) btns.appendChild(h("button", { class: "btn sm", type: "button", text: "Use video thumbnail",
+      onclick: () => { l.thumbnail = ytThumb(yt); refreshThumb(); changed(); } }));
+    btns.appendChild(h("button", { class: "btn sm", type: "button", text: "Upload image", onclick: () => pick(l) }));
+    if (l.thumbnail) btns.appendChild(h("button", { class: "btn sm danger", type: "button", text: "Remove",
+      onclick: () => { const old = l.thumbnail; l.thumbnail = ""; refreshThumb(); changed();
+        toast("Thumbnail removed", { label: "Undo", fn: () => { l.thumbnail = old; refreshThumb(); changed(); } }); } }));
+  }
+  function refreshShort() {
+    const s = l.slug || "";
+    shortHint.textContent = s && /^[a-z0-9-]+$/.test(s) ? "Short link: " + pageUrl + "?to=" + s : "Gives this button its own short link, e.g. " + pageUrl + "?to=apply";
+  }
+  refreshThumb(); refreshShort();
+
+  // keep header + thumbnail suggestions in sync as the user types
+  fieldTitle.querySelector("input").addEventListener("input", () => { nameEl.textContent = l.title || "Untitled link"; });
+  fieldTitle.querySelector("input").addEventListener("blur", () => {
+    if (!l.slug && l.title.trim()) {
+      const s = slugify(l.title);
+      if (s && !cfg.links.some(o => o !== l && o.slug === s)) { l.slug = s; fieldSlug.querySelector("input").value = s; refreshShort(); changed(); }
+    }
+  });
+  fieldUrl.querySelector("input").addEventListener("input", refreshThumb);
+  fieldSlug.querySelector("input").addEventListener("input", refreshShort);
+
+  const wrap = h("div", { class: "lk" + (l.visible ? "" : " off") }, [head,
+    h("div", { class: "grid2" }, [fieldTitle, fieldUrl]), fieldSlug, thumbField]);
+  wrap._refreshThumb = refreshThumb;
+  return wrap;
+}
+
+function field(l, i, key, label, type, ph, id) {
+  const fid = id + "-" + key, eid = fid + "-err";
+  const input = h("input", { type: type, id: fid, "data-f": key, value: l[key], placeholder: ph, spellcheck: "false", autocomplete: "off",
+    "aria-describedby": eid, maxlength: key === "url" ? 2000 : key === "slug" ? 40 : 120, inputmode: type === "url" ? "url" : null });
+  const err = h("p", { class: "err hidden", id: eid });
+  const check = () => {
+    const idx = cfg.links.indexOf(l);
+    const msg = touched.has(fid) ? linkErrors(l, idx)[key] : null;
+    input.classList.toggle("bad", !!msg); input.setAttribute("aria-invalid", !!msg);
+    err.textContent = msg || ""; err.classList.toggle("hidden", !msg);
+  };
+  input.addEventListener("input", () => {
+    l[key] = key === "slug" ? input.value.toLowerCase().replace(/\s+/g, "-") : input.value;
+    if (key === "slug" && input.value !== l.slug) input.value = l.slug;
+    check(); changed();
+  });
+  input.addEventListener("blur", () => { touched.add(fid); if (key === "url") { l.url = l.url.trim(); input.value = l.url; } check(); refreshStatus(); });
+  if (l._new === false) touched.add(fid);
+  return h("div", { class: "field" }, [h("label", { class: "l", for: fid, text: label }), input, err]);
+}
+
+function move(i, d) {
+  const j = i + d; if (j < 0 || j >= cfg.links.length) return;
+  [cfg.links[i], cfg.links[j]] = [cfg.links[j], cfg.links[i]];
+  renderLinks(); changed();
+  const btn = document.querySelectorAll(".lk")[j].querySelector(d < 0 ? '[aria-label="Move up"]' : '[aria-label="Move down"]');
+  if (btn && !btn.disabled) btn.focus();
+}
+function removeLink(i) {
+  const [gone] = cfg.links.splice(i, 1);
+  renderLinks(); changed();
+  toast("Deleted “" + (gone.title || "Untitled link") + "”", { label: "Undo", fn: () => { cfg.links.splice(i, 0, gone); renderLinks(); changed(); } }, 7000);
+}
+
+/* ---------- images ---------- */
+function pick(target) { pickTarget = target; $("filePick").value = ""; $("filePick").click(); }
+$("filePick").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  const target = pickTarget;
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { showAlert("e", "That file isn't a PNG, JPG or WebP image. Pick a different file."); return; }
+  if (file.size > 15 * 1024 * 1024) { showAlert("e", "That image is over 15 MB. Pick a smaller one."); return; }
+  const isLogo = target === "logo";
+  uploading++; refreshStatus();
+  const busy = toastBusy(isLogo ? "Uploading logo…" : "Uploading thumbnail…");
+  try {
+    const out = await resize(file, isLogo ? 512 : 1280, isLogo ? 512 : 720, isLogo ? "image/png" : "image/jpeg");
+    const path = await run("uploadImage", out.base64, isLogo ? "logo" : "thumb");
+    localImg[path] = out.dataUrl;
+    if (isLogo) { cfg.profile.logo = path; renderLogo(); }
+    else {
+      const at = cfg.links.indexOf(target);   // the link may have moved or been deleted during the upload
+      if (at === -1) { toast("That link was deleted, so its image wasn't used."); return; }
+      target.thumbnail = path; document.querySelectorAll(".lk")[at]._refreshThumb();
+    }
+    changed();
+    toast("Image uploaded. Press Publish changes to put it live.");
+  } catch (err) {
+    showAlert("e", "Image upload failed: " + err.message + " Your other changes are safe.");
+  } finally {
+    busy.remove(); uploading--; refreshStatus();
+  }
+});
+function toastBusy(msg) { const t = h("div", { class: "toast" }, [h("span", { class: "msg", text: msg })]); $("toasts").appendChild(t); return t; }
+
+function resize(file, maxW, maxH, type) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, maxW / img.width, maxH / img.height);
+      const w = Math.max(1, Math.round(img.width * scale)), hgt = Math.max(1, Math.round(img.height * scale));
+      const c = document.createElement("canvas"); c.width = w; c.height = hgt;
+      const ctx = c.getContext("2d");
+      if (type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, hgt); }
+      ctx.drawImage(img, 0, 0, w, hgt);
+      URL.revokeObjectURL(url);
+      const dataUrl = c.toDataURL(type, 0.85);
+      resolve({ dataUrl, base64: dataUrl.split(",")[1] });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("The image couldn't be read.")); };
+    img.src = url;
+  });
+}
+
+/* ---------- preview (mirrors the public page) ---------- */
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+}
+const inkOn = hex => lum(hex) > .4 ? "#14161c" : "#ffffff";
+function renderPreview() {
+  const pv = $("pv"), t = cfg.theme, p = cfg.profile, s = pv.style;
+  const bg = isHex(t.background) ? t.background : "#f6f7fb", bg2 = isHex(t.background2) ? t.background2 : bg;
+  const acc = isHex(t.accent) ? t.accent : "#2f6df6";
+  const dark = lum(bg) <= .4;
+  s.setProperty("--p-bg", bg); s.setProperty("--p-bg2", bg2);
+  s.setProperty("--p-ink", dark ? "#fff" : "#14161c"); s.setProperty("--p-muted", dark ? "rgba(255,255,255,.78)" : "#5d6472");
+  s.setProperty("--p-accent", acc); s.setProperty("--p-accent-ink", inkOn(acc));
+  const bs = t.buttonStyle;
+  s.setProperty("--p-btn-bg", bs === "solid" ? acc : bs === "outline" ? "transparent" : "#fff");
+  s.setProperty("--p-btn-ink", bs === "solid" ? inkOn(acc) : bs === "outline" ? (dark ? "#fff" : "#14161c") : "#14161c");
+  s.setProperty("--p-btn-line", bs === "solid" ? "transparent" : bs === "outline" ? (dark ? "rgba(255,255,255,.7)" : "rgba(20,22,28,.55)") : "rgba(20,22,28,.10)");
+
+  pv.innerHTML = "";
+  const prof = h("div", { class: "prof" });
+  if (p.logo) prof.appendChild(h("img", { class: "lg " + p.logoStyle, src: imgSrc(p.logo), alt: "" }));
+  else prof.appendChild(h("div", { class: "ini", text: initials(p.name) }));
+  prof.appendChild(h("h3", { text: p.name || "Your name" }));
+  if (p.bio) prof.appendChild(h("p", { class: "bio", text: p.bio }));
+  pv.appendChild(prof);
+
+  const ls = h("div", { class: "ls" });
+  const shown = cfg.links.filter(l => l.visible && l.title.trim() && validUrl(l.url));
+  if (!shown.length) ls.appendChild(h("div", { class: "none", text: "Your links will appear here." }));
+  shown.forEach(l => {
+    const u = parseUrl(l.url);
+    if (l.thumbnail) {
+      const th = h("div", { class: "th" }, [h("img", { src: imgSrc(l.thumbnail), alt: "" })]);
+      if (youtubeId(l.url)) th.appendChild(h("span", { class: "pl" }));
+      ls.appendChild(h("div", { class: "b cd" }, [th, h("div", { class: "rw", text: l.title })]));
+    } else {
+      const kids = [];
+      if (u && /^https?:$/.test(u.protocol)) kids.push(h("span", { class: "ico" }, [h("img", { src: "https://www.google.com/s2/favicons?sz=64&domain=" + u.hostname, alt: "" })]));
+      kids.push(h("span", { text: l.title }));
+      ls.appendChild(h("div", { class: "b" }, kids));
+    }
+  });
+  pv.appendChild(ls);
+  pv.appendChild(h("div", { class: "ft", text: "No ads. No tracking." }));
+}
+
+/* ---------- publish ---------- */
+$("publish").addEventListener("click", publish);
+async function publish() {
+  if (saving || !dirty) return;
+  // reveal every error before deciding
+  document.querySelectorAll(".lk input").forEach(inp => { touched.add(inp.id); inp.dispatchEvent(new Event("blur")); });
+  touched.add("name"); showNameErr();
+  if (countErrors()) { refreshStatus(); const bad = document.querySelector("input.bad"); if (bad) bad.focus(); return; }
+
+  saving = true; refreshStatus(); hideAlert();
+  const out = clone(cfg), before = JSON.stringify(cfg);
+  out.links = out.links.map(({ _id, _new, ...rest }) => ({ ...rest, title: rest.title.trim(), url: rest.url.trim() }));
+  try {
+    const res = await run("saveConfig", JSON.stringify(out), sha);
+    sha = res.sha;
+    const dropped = out.links.length - res.config.links.length;
+    saving = false;
+    if (JSON.stringify(cfg) !== before) {     // edited while publishing: keep those edits
+      setDirty(true);
+      toast("Published. The edits you made meanwhile still need publishing.", { label: "View page", href: pageUrl }, 8000);
+    } else {
+      cfg = withIds(res.config);
+      setDirty(false); buildEditor(); renderPreview();
+      toast("Published. Live in about a minute.", { label: "View page", href: pageUrl }, 8000);
+    }
+    if (dropped > 0) showAlert("w", dropped + " link(s) weren't published because the link wasn't valid.");
+  } catch (err) {
+    saving = false; refreshStatus();
+    showAlert("e", "Couldn't publish: " + err.message + " Your edits are still here.");
+  }
+}
+
+function withIds(c) { c = clone(c); c.links = (c.links || []).map(l => ({ ...l, _id: ++uid, _new: false })); return c; }
+
+/* ---------- start ---------- */
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+async function start() {
+  try {
+    const res = await run("getInitial");
+    pageUrl = res.pageUrl; sha = res.sha;
+    $("viewLive").href = pageUrl;
+    cfg = withIds(res.config || DEFAULT);
+    if (!cfg.profile.name) touched.delete("name");
+    // read the saved draft first: setDirty(false) clears it
+    let draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) {}
+    buildEditor(); renderPreview(); setDirty(false);
+    if (!res.config) showAlert("w", "No config.json in your repo yet. Fill in your page and press Publish changes to create it.");
+
+    // offer to restore unsaved edits from last time
+    if (draft && draft.cfg) {
+      if (draft.sha === sha) {
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}   // keep it until they choose
+        showAlert("w", "You have unsaved changes from last time.", [
+          { label: "Restore them", fn: () => { cfg = withIds(draft.cfg); buildEditor(); renderPreview(); setDirty(true); hideAlert(); } },
+          { label: "Discard", fn: () => { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} hideAlert(); } }
+        ]);
+      } else { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+    }
+  } catch (err) {
+    const setup = /^SETUP:/.test(err.message);
+    $("editor").innerHTML = "";
+    $("editor").appendChild(h("div", { class: "card" }, [
+      h("h2", { text: setup ? "Finish setting up" : "Couldn't load your page" }),
+      h("p", { text: err.message.replace(/^SETUP:\s*/, "") }),
+      h("button", { class: "btn", type: "button", text: "Try again", onclick: () => { $("status").textContent = "Loading…"; start(); } })
+    ]));
+    $("status").textContent = "Not connected"; $("status").className = "status dirty";
+  }
+}
+start();
+}
+</script>
+</body>
+</html>

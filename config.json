@@ -1,0 +1,30 @@
+{
+  "profile": {
+    "name": "Your Name",
+    "bio": "One line about who you are",
+    "logo": "",
+    "logoStyle": "circle"
+  },
+  "theme": {
+    "background": "#f6f7fb",
+    "background2": "",
+    "accent": "#2f6df6",
+    "buttonStyle": "light"
+  },
+  "links": [
+    {
+      "title": "Register here (Google Form)",
+      "url": "https://forms.gle/REPLACE_ME",
+      "slug": "form",
+      "thumbnail": "",
+      "visible": true
+    },
+    {
+      "title": "Watch on YouTube",
+      "url": "https://www.youtube.com/@YouTube",
+      "slug": "yt",
+      "thumbnail": "",
+      "visible": true
+    }
+  ]
+}
