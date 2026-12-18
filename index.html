@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Links</title>
+<meta name="theme-color" content="#f6f7fb">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#14161c; --muted:#5d6472; --line:#e3e6ee;
+    --accent:#2f6df6; --accent-ink:#ffffff; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  main{max-width:520px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom))}
+  .hidden{display:none!important}
+
+  /* Profile */
+  .profile{text-align:center;margin:12px 0 22px}
+  .avatar{width:88px;height:88px;border-radius:50%;margin:0 auto 12px;background:var(--accent);
+    color:var(--accent-ink);display:grid;place-items:center;font-size:32px;font-weight:700;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  h1{font-size:22px;margin:0 0 4px}
+  .bio{color:var(--muted);margin:0}
+
+  /* Banner shown inside Instagram/Facebook/etc. */
+  .banner{background:#fff7e0;border:1px solid #f1d58a;color:#5a4300;border-radius:12px;
+    padding:10px 12px;font-size:14px;margin-bottom:16px}
+
+  /* Link buttons */
+  .links{display:flex;flex-direction:column;gap:12px}
+  .link{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);color:inherit;text-decoration:none;
+    font-weight:600;min-height:58px;transition:transform .08s ease, box-shadow .15s ease}
+  .link:active{transform:scale(.985)}
+  .link:hover{box-shadow:0 4px 16px rgba(20,22,28,.08)}
+  .link .ico{width:28px;height:28px;border-radius:8px;flex:none;background:#eef1f7;display:grid;place-items:center;overflow:hidden}
+  .link .ico img{width:20px;height:20px}
+  .link .t{flex:1}
+  .link .tag{font-size:12px;font-weight:500;color:var(--muted)}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+  footer a{color:inherit}
+
+  /* Redirect screen */
+  .center{text-align:center;padding-top:10vh}
+  .spinner{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .dest{color:var(--muted);word-break:break-all;font-size:14px;margin:6px 0 22px}
+
+  /* Buttons */
+  .btn{display:block;width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-align:center;text-decoration:none}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn + .btn{margin-top:10px}
+  .btn.small{display:inline-block;width:auto;padding:8px 12px;font-size:14px}
+
+  /* Fallback sheet */
+  .sheet-wrap{position:fixed;inset:0;background:rgba(10,12,18,.45);display:flex;align-items:flex-end;z-index:50}
+  .sheet{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:20px 20px 0 0;
+    padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+  .sheet h2{font-size:18px;margin:0 0 6px}
+  .sheet p{color:var(--muted);margin:0 0 14px;font-size:15px}
+  .pointer{position:fixed;top:8px;right:14px;z-index:60;background:var(--accent);color:#fff;
+    padding:8px 12px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  .pointer:after{content:"";position:absolute;top:-8px;right:18px;border:8px solid transparent;border-top:0;border-bottom-color:var(--accent)}
+
+  /* Maker */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+  input[type=url],input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .out{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .out code{flex:1;display:block;padding:10px 12px;background:#f1f3f8;border-radius:10px;font-size:13px;word-break:break-all}
+  .hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+  details{margin-top:12px}
+  summary{cursor:pointer;font-weight:600;font-size:14px}
+  .pill{display:inline-block;font-size:12px;padding:3px 8px;border-radius:999px;background:#eaf0ff;color:#1d4ed8;font-weight:600}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14161c;color:#fff;
+    padding:10px 14px;border-radius:10px;font-size:14px;z-index:70}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+/* =====================================================================
+   EDIT THIS BLOCK — your profile and links.
+   slug = short name, so you can also share  yoursite.com/?to=form
+   ===================================================================== */
+const CONFIG = {
+  name: "Your Name",
+  bio: "One line about who you are",
+  avatar: "",            // image URL, or leave "" to show your initials
+  accent: "#2f6df6",     // button / avatar colour
+  showFavicons: true,    // small site icons next to each link
+  links: [
+    { title: "Register here (Google Form)", url: "https://forms.gle/REPLACE_ME",              slug: "form" },
+    { title: "Watch on YouTube",            url: "https://www.youtube.com/@YouTube",          slug: "yt"   },
+    { title: "Chat on WhatsApp",            url: "https://wa.me/910000000000",                 slug: "wa"   },
+    { title: "Our website",                 url: "https://example.com",                        slug: "web"  }
+  ]
+};
+/* ===================================================================== */
+
+const UA = navigator.userAgent || "";
+const IS_ANDROID = /Android/i.test(UA);
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_MOBILE = IS_ANDROID || IS_IOS;
+
+/* Which app's built-in browser are we inside (if any)? */
+const IN_APP = (() => {
+  if (/Instagram/i.test(UA)) return "Instagram";
+  if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(UA)) return "Facebook";
+  if (/musical_ly|BytedanceWebview|TikTok/i.test(UA)) return "TikTok";
+  if (/LinkedInApp/i.test(UA)) return "LinkedIn";
+  if (/Snapchat/i.test(UA)) return "Snapchat";
+  if (/Twitter/i.test(UA)) return "X";
+  if (/\bLine\//i.test(UA)) return "LINE";
+  if (IS_ANDROID && /; wv\)/.test(UA)) return "this app";
+  return null;
+})();
+
+/* ---------- link transforms ---------- */
+
+function parse(url) { try { return new URL(String(url).trim()); } catch (e) { return null; } }
+
+/* Native app URL schemes (used on iPhone, where https links inside Instagram won't hand off to apps) */
+function appScheme(u) {
+  const h = u.hostname.replace(/^(www|m|music)\./, "");
+  const p = u.pathname;
+  // YouTube
+  if (h === "youtu.be") return { app: "YouTube", url: "youtube://www.youtube.com/watch?v=" + p.slice(1) + (u.search ? "&" + u.search.slice(1) : "") };
+  if (h === "youtube.com") return { app: "YouTube", url: "youtube://www.youtube.com" + p + u.search };
+  // WhatsApp
+  if (h === "wa.me") {
+    const phone = p.replace(/\D/g, "");
+    const text = u.searchParams.get("text");
+    return { app: "WhatsApp", url: "whatsapp://send?phone=" + phone + (text ? "&text=" + encodeURIComponent(text) : "") };
+  }
+  if (h === "api.whatsapp.com" || (h === "whatsapp.com" && p.startsWith("/send"))) return { app: "WhatsApp", url: "whatsapp://send" + u.search };
+  if (h === "chat.whatsapp.com") return { app: "WhatsApp", url: "whatsapp://chat?code=" + p.replace(/^\//, "") };
+  // Spotify
+  if (h === "open.spotify.com") {
+    const parts = p.split("/").filter(Boolean).filter(s => !/^intl-/.test(s));
+    if (parts.length >= 2) return { app: "Spotify", url: "spotify:" + parts[0] + ":" + parts[1] };
+  }
+  // Telegram
+  if (h === "t.me" || h === "telegram.me") {
+    const name = p.split("/").filter(Boolean)[0];
+    if (name && !name.startsWith("+") && name !== "joinchat") return { app: "Telegram", url: "tg://resolve?domain=" + name };
+  }
+  return null;
+}
+
+/* Android: hands the https link to the system, so it opens in the right app
+   (YouTube, WhatsApp...) or in the default browser (Chrome) where you're signed in. */
+function androidIntent(u, pkg) {
+  const rest = u.host + u.pathname + u.search;   // URL fragments (#...) can't ride inside an intent
+  return "intent://" + rest + "#Intent;scheme=" + u.protocol.replace(":", "") +
+         (pkg ? ";package=" + pkg : "") +
+         ";S.browser_fallback_url=" + encodeURIComponent(u.href) + ";end";
+}
+
+/* iPhone: asks iOS to open the link in Safari */
+function iosSafari(u) { return "x-safari-" + u.href; }
+/* iPhone: open in Chrome if installed */
+function iosChrome(u) { return u.href.replace(/^https:\/\//, "googlechromes://").replace(/^http:\/\//, "googlechrome://"); }
+
+/* ---------- the opener ---------- */
+
+let fallbackTimer = null;
+document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(fallbackTimer); });
+
+function openSmart(url) {
+  const u = parse(url);
+  if (!u) return;
+  if (!/^https?:$/.test(u.protocol)) { location.href = u.href; return; } // mailto:, tel:, etc.
+
+  // Normal browser: just go. Phones route https links to installed apps themselves.
+  if (!IN_APP) {
+    if (IS_MOBILE) location.href = u.href; else window.open(u.href, "_blank", "noopener");
+    return;
+  }
+
+  if (IS_ANDROID) {
+    location.href = androidIntent(u);
+    armFallback(u);
+    return;
+  }
+
+  if (IS_IOS) {
+    const s = appScheme(u);
+    if (s) {
+      location.href = s.url;                              // try the app first
+      fallbackTimer = setTimeout(() => {                  // app not installed → Safari
+        if (!document.hidden) { location.href = iosSafari(u); armFallback(u); }
+      }, 1400);
+    } else {
+      location.href = iosSafari(u);
+      armFallback(u);
+    }
+    return;
+  }
+
+  location.href = u.href;
+}
+
+/* If we're still on the page after a moment, the escape was blocked: show manual options. */
+function armFallback(u) {
+  clearTimeout(fallbackTimer);
+  fallbackTimer = setTimeout(() => { if (!document.hidden) showSheet(u); }, 1800);
+}
+
+function showSheet(u) {
+  closeSheet();
+  const wrap = el("div", { class: "sheet-wrap", id: "sheet" });
+  const browser = IS_IOS ? "Safari" : "Chrome";
+  const sheet = el("div", { class: "sheet" }, [
+    el("h2", {}, "Open in " + browser + " instead"),
+    el("p", {}, "Tap the ••• menu at the top right of " + (IN_APP || "this screen") +
+      " and choose “Open in external browser”. You'll stay signed in to Google and other accounts there."),
+    btn("Try again", "primary", () => { closeSheet(); openSmart(u.href); }),
+    btn(IS_IOS ? "Open in Chrome" : "Open in Chrome app", "", () => {
+      location.href = IS_IOS ? iosChrome(u) : androidIntent(u, "com.android.chrome");
+    }),
+    btn("Copy link", "", () => copy(u.href, "Link copied — paste it in " + browser)),
+    btn("Continue here anyway", "", () => { closeSheet(); location.href = u.href; })
+  ]);
+  wrap.appendChild(sheet);
+  wrap.addEventListener("click", e => { if (e.target === wrap) closeSheet(); });
+  document.body.appendChild(wrap);
+  document.body.appendChild(el("div", { class: "pointer", id: "pointer" }, "Tap ••• then “Open in browser”"));
+}
+function closeSheet() { ["sheet", "pointer"].forEach(id => { const n = document.getElementById(id); if (n) n.remove(); }); }
+
+/* ---------- small helpers ---------- */
+
+function el(tag, attrs, kids) {
+  const n = document.createElement(tag);
+  for (const k in (attrs || {})) n.setAttribute(k, attrs[k]);
+  [].concat(kids == null ? [] : kids).forEach(k => n.appendChild(typeof k === "string" ? document.createTextNode(k) : k));
+  return n;
+}
+function btn(label, cls, onClick) { const b = el("button", { class: "btn " + (cls || ""), type: "button" }, label); b.onclick = onClick; return b; }
+function toast(msg) { const t = el("div", { class: "toast" }, msg); document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+function copy(text, msg) {
+  const done = () => toast(msg || "Copied");
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => legacyCopy(text, done));
+  else legacyCopy(text, done);
+}
+function legacyCopy(text, done) {
+  const ta = el("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { prompt("Copy this link:", text); } ta.remove();
+}
+function baseUrl() {
+  if (location.protocol === "http:" || location.protocol === "https:") return location.origin + location.pathname;
+  return "https://your-site.example/";
+}
+function initials(name) { return name.split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0].toUpperCase()).join(""); }
+
+/* ---------- views ---------- */
+
+const app = document.getElementById("app");
+document.documentElement.style.setProperty("--accent", CONFIG.accent);
+
+function renderHub() {
+  document.title = CONFIG.name;
+  if (IN_APP) {
+    app.appendChild(el("div", { class: "banner" },
+      "You're in " + IN_APP + "'s browser. Links here will open in " + (IS_IOS ? "Safari" : "Chrome") +
+      " or the right app, where you're already signed in."));
+  }
+  const av = el("div", { class: "avatar" });
+  if (CONFIG.avatar) av.appendChild(el("img", { src: CONFIG.avatar, alt: "" })); else av.textContent = initials(CONFIG.name);
+  app.appendChild(el("div", { class: "profile" }, [av, el("h1", {}, CONFIG.name), el("p", { class: "bio" }, CONFIG.bio)]));
+
+  const list = el("div", { class: "links" });
+  CONFIG.links.forEach(l => {
+    const u = parse(l.url);
+    const a = el("a", { class: "link", href: l.url, rel: "noopener" });
+    if (CONFIG.showFavicons && u) {
+      const img = el("img", { src: "https://www.google.com/s2/favicons?sz=64&domain=" + u.hostname, alt: "" });
+      img.onerror = () => img.remove();
+      a.appendChild(el("span", { class: "ico" }, img));
+    }
+    a.appendChild(el("span", { class: "t" }, l.title));
+    const s = u && appScheme(u);
+    if (s) a.appendChild(el("span", { class: "tag" }, "opens " + s.app));
+    a.addEventListener("click", e => { e.preventDefault(); openSmart(l.url); });
+    list.appendChild(a);
+  });
+  app.appendChild(list);
+  app.appendChild(el("footer", {}, "No ads. No tracking."));
+}
+
+function renderRedirect(url, label) {
+  const u = parse(url);
+  if (!u || !/^(https?|mailto|tel):$/.test(u.protocol)) {
+    app.appendChild(el("div", { class: "center" }, [el("h1", {}, "That link isn't valid"), el("p", { class: "dest" }, String(url))]));
+    return;
+  }
+  document.title = "Opening…";
+  const s = appScheme(u);
+  const where = s ? s.app : (IN_APP ? (IS_IOS ? "Safari" : "your browser") : u.hostname);
+  app.appendChild(el("div", { class: "center" }, [
+    el("div", { class: "spinner" }),
+    el("h1", {}, label || ("Opening in " + where + "…")),
+    el("p", { class: "dest" }, u.hostname + u.pathname),
+    btn("Open now", "primary", () => openSmart(u.href)),
+    btn("Copy link", "", () => copy(u.href))
+  ]));
+  // Auto-attempt. Some in-app browsers need a real tap, which is what the button is for.
+  setTimeout(() => openSmart(u.href), 250);
+}
+
+function renderMaker() {
+  document.title = "Opener link maker";
+  const base = el("input", { type: "text", value: baseUrl(), spellcheck: "false" });
+  const input = el("input", { type: "url", placeholder: "Paste any link, e.g. https://forms.gle/…", spellcheck: "false" });
+  const result = el("div");
+
+  function update() {
+    result.innerHTML = "";
+    const u = parse(input.value);
+    if (!u || !/^https?:$/.test(u.protocol)) {
+      if (input.value.trim()) result.appendChild(el("p", { class: "hint" }, "Paste a full link starting with https://"));
+      return;
+    }
+    const b = base.value.trim() || baseUrl();
+    const smart = b + (b.includes("?") ? "&" : "?") + "go=" + encodeURIComponent(u.href);
+    const s = appScheme(u);
+    result.appendChild(el("p", { style: "margin:14px 0 0" }, [
+      el("span", { class: "pill" }, s ? "Opens the " + s.app + " app" : "Opens in Safari / Chrome")
+    ]));
+    result.appendChild(outRow("Your opener link — paste this in your bio, story or DM", smart));
+    const adv = el("details", {}, [el("summary", {}, "Advanced: raw links per platform"),
+      outRow("Android (intent)", androidIntent(u)),
+      outRow("iPhone → Safari", iosSafari(u)),
+      outRow("iPhone → Chrome", iosChrome(u))]);
+    if (s) adv.appendChild(outRow("App scheme (" + s.app + ")", s.url));
+    adv.appendChild(el("p", { class: "hint" }, "Instagram only accepts https links in bios and stickers, so use the opener link above there. The raw links are for your own pages or QR codes."));
+    result.appendChild(adv);
+  }
+  input.addEventListener("input", update);
+  base.addEventListener("input", update);
+
+  app.appendChild(el("h1", { style: "margin-bottom:4px" }, "Opener link maker"));
+  app.appendChild(el("p", { class: "bio", style: "margin-bottom:18px" },
+    "Turns any link into one that jumps out of Instagram's browser into the real app or browser."));
+  app.appendChild(el("div", { class: "card" }, [el("label", {}, "Link to open"), input, result]));
+  app.appendChild(el("div", { class: "card" }, [el("label", {}, "Where this page is hosted"), base,
+    el("p", { class: "hint" }, "Fill in once you've put this page online (e.g. https://yourname.github.io/links/).")]));
+
+  const shorts = el("div", { class: "card" }, [el("label", {}, "Short links for the buttons on your page")]);
+  CONFIG.links.filter(l => l.slug).forEach(l => {
+    const b = (base.value.trim() || baseUrl());
+    shorts.appendChild(outRow(l.title, b + (b.includes("?") ? "&" : "?") + "to=" + encodeURIComponent(l.slug)));
+  });
+  app.appendChild(shorts);
+  app.appendChild(el("footer", {}, [el("a", { href: location.pathname }, "← Back to links page")]));
+  input.focus();
+}
+
+function outRow(title, value) {
+  return el("div", { style: "margin-top:14px" }, [
+    el("label", {}, title),
+    el("div", { class: "out" }, [el("code", {}, value), btn("Copy", "small", () => copy(value))])
+  ]);
+}
+
+/* ---------- router ---------- */
+(function route() {
+  const q = new URLSearchParams(location.search);
+  if (q.has("go")) return renderRedirect(q.get("go"));
+  if (q.has("to")) {
+    const l = CONFIG.links.find(x => x.slug === q.get("to"));
+    return l ? renderRedirect(l.url, "Opening " + l.title + "…") : renderHub();
+  }
+  if (location.hash === "#make" || q.has("make")) return renderMaker();
+  renderHub();
+})();
+window.addEventListener("hashchange", () => { app.innerHTML = ""; location.hash === "#make" ? renderMaker() : renderHub(); });
+</script>
+</body>
+</html>
