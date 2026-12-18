@@ -121,7 +121,7 @@
   .pv .b .ico{width:24px;height:24px;border-radius:7px;flex:none;background:rgba(127,127,127,.12);display:grid;place-items:center;overflow:hidden}
   .pv .b .ico img{width:16px;height:16px}
   .pv .b.cd{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0}
-  .pv .cd .th{position:relative;aspect-ratio:16/9;background:#000}
+  .pv .cd .th{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
   .pv .cd .th img{width:100%;height:100%;object-fit:cover;display:block}
   .pv .cd .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:36px;border-radius:10px;background:rgba(255,0,0,.92);display:grid;place-items:center}
   .pv .cd .pl:after{content:"";border-style:solid;border-width:8px 0 8px 14px;border-color:transparent transparent transparent #fff;margin-left:3px}
@@ -610,7 +610,7 @@ function renderPreview() {
     }
   });
   pv.appendChild(ls);
-  pv.appendChild(h("div", { class: "ft", text: "No ads. No tracking." }));
+  pv.appendChild(h("div", { class: "ft", text: "Made by Yours Truly for IIHMR Startups" }));
 }
 
 /* ---------- publish ---------- */
