@@ -7,7 +7,7 @@
     "website": "https://www.iihmrstartups.com"
   },
   "theme": {
-    "background": "#ededed",
+    "background": "#f2f2f2",
     "background2": "",
     "accent": "#2f6df6",
     "buttonStyle": "light"
@@ -35,5 +35,5 @@
       "visible": true
     }
   ],
-  "updated": "2026-12-18T19:00:27.755Z"
+  "updated": "2026-12-18T19:01:15.326Z"
 }
