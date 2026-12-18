@@ -28,7 +28,7 @@ Visitors  -->  GitHub Pages (index.html)  --fetch-->  config.json, assets/*
 ## config.json schema
 ```json
 {
-  "profile": { "name": "", "bio": "", "logo": "assets/logo-….png | https://…", "logoStyle": "circle|plain" },
+  "profile": { "name": "", "bio": "", "logo": "assets/logo-….png | https://…", "logoStyle": "circle|plain", "website": "https?://… or empty (button under the bio)" },
   "theme":   { "background": "#rrggbb", "background2": "#rrggbb or empty", "accent": "#rrggbb", "buttonStyle": "light|solid|outline" },
   "links":   [ { "title": "", "url": "https://…|mailto:…|tel:…", "slug": "a-z0-9-", "thumbnail": "", "visible": true } ],
   "updated": "ISO date (set by server)"

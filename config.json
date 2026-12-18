@@ -3,7 +3,8 @@
     "name": "IIHMR Startups",
     "bio": "Healthcare Startups Accelerator",
     "logo": "assets/logo-20261218-180939-fxc7.png",
-    "logoStyle": "circle"
+    "logoStyle": "circle",
+    "website": "https://www.iihmrstartups.com"
   },
   "theme": {
     "background": "#f6f7fb",

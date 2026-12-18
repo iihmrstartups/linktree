@@ -185,7 +185,8 @@ function sanitize_(c) {
     return { title: str(l.title, 120), url: url(l.url), slug: slug, thumbnail: img(l.thumbnail), visible: l.visible !== false };
   }).filter(l => l.title && l.url);
   return {
-    profile: { name: str(p.name, 80), bio: str(p.bio, 300), logo: img(p.logo), logoStyle: p.logoStyle === 'plain' ? 'plain' : 'circle' },
+    profile: { name: str(p.name, 80), bio: str(p.bio, 300), logo: img(p.logo), logoStyle: p.logoStyle === 'plain' ? 'plain' : 'circle',
+               website: /^https?:/i.test(url(p.website)) ? url(p.website) : '' },
     theme: {
       background: hex(t.background) || '#f6f7fb',
       background2: hex(t.background2),

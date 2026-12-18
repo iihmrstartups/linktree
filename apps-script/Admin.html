@@ -116,6 +116,7 @@
   .pv .ini{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;background:var(--p-accent);color:var(--p-accent-ink);display:grid;place-items:center;font-size:26px;font-weight:700}
   .pv h3{font-size:19px;margin:0 0 3px}
   .pv .bio{color:var(--p-muted);margin:0;white-space:pre-line;font-size:14px}
+  .pv .site{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:12px;padding:7px 16px;border-radius:11px;background:var(--p-btn-bg);color:var(--p-btn-ink);border:1px solid var(--p-btn-line);font-weight:600}
   .pv .ls{display:flex;flex-direction:column;gap:10px}
   .pv .b{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:50px;border-radius:14px;background:var(--p-btn-bg);color:var(--p-btn-ink);border:1px solid var(--p-btn-line);font-weight:600}
   .pv .b .ico{width:24px;height:24px;border-radius:7px;flex:none;background:rgba(127,127,127,.12);display:grid;place-items:center;overflow:hidden}
@@ -189,6 +190,12 @@
       <label class="l" for="bio">Bio <span class="hint" id="bioCount" style="font-weight:400"></span></label>
       <textarea id="bio" maxlength="300" rows="2" placeholder="e.g. Healthcare startup accelerator, Jaipur"></textarea>
     </div>
+    <div class="field">
+      <label class="l" for="website">Website button link (optional)</label>
+      <input type="url" id="website" maxlength="2000" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://…" aria-describedby="website-err website-hint">
+      <p class="err hidden" id="website-err">Use a full link starting with https://</p>
+      <p class="hint" id="website-hint">Shows a “Website” button under your bio. Leave empty to hide it.</p>
+    </div>
   </section>
 
   <section class="card" aria-labelledby="h-look">
@@ -229,7 +236,7 @@
 {
 /* ---------- state ---------- */
 const DEFAULT = {
-  profile: { name: "", bio: "", logo: "", logoStyle: "circle" },
+  profile: { name: "", bio: "", logo: "", logoStyle: "circle", website: "" },
   theme: { background: "#f6f7fb", background2: "", accent: "#2f6df6", buttonStyle: "light" },
   links: []
 };
@@ -311,8 +318,10 @@ function linkErrors(l, i) {
   }
   return e;
 }
+const validSite = v => /^https?:/i.test(String(v).trim()) && validUrl(v);
+const siteBad = () => !!cfg.profile.website.trim() && !validSite(cfg.profile.website);
 function countErrors() {
-  let n = cfg.profile.name.trim() ? 0 : 1;
+  let n = (cfg.profile.name.trim() ? 0 : 1) + (siteBad() ? 1 : 0);
   cfg.links.forEach((l, i) => { n += Object.keys(linkErrors(l, i)).length; });
   return n;
 }
@@ -351,6 +360,9 @@ function buildEditor() {
   $("name").addEventListener("input", e => { cfg.profile.name = e.target.value; showNameErr(); changed(); });
   $("name").addEventListener("blur", () => { touched.add("name"); showNameErr(); });
   $("bio").addEventListener("input", e => { cfg.profile.bio = e.target.value; updateBioCount(); changed(); });
+  $("website").value = cfg.profile.website;
+  $("website").addEventListener("input", e => { cfg.profile.website = e.target.value; showSiteErr(); changed(); });
+  $("website").addEventListener("blur", e => { touched.add("website"); cfg.profile.website = e.target.value = e.target.value.trim(); showSiteErr(); refreshStatus(); });
   document.querySelectorAll('input[name=logoStyle]').forEach(r => {
     r.checked = r.value === cfg.profile.logoStyle;
     r.addEventListener("change", () => { cfg.profile.logoStyle = r.value; changed(); });
@@ -391,6 +403,11 @@ function showNameErr() {
   const bad = touched.has("name") && !cfg.profile.name.trim();
   $("name").classList.toggle("bad", bad); $("name").setAttribute("aria-invalid", bad);
   $("name-err").classList.toggle("hidden", !bad);
+}
+function showSiteErr() {
+  const bad = touched.has("website") && siteBad();
+  $("website").classList.toggle("bad", bad); $("website").setAttribute("aria-invalid", bad);
+  $("website-err").classList.toggle("hidden", !bad);
 }
 function updateBioCount() { $("bioCount").textContent = "(" + $("bio").value.length + "/300)"; }
 function bindColor(pickId, textId, get, set) {
@@ -567,6 +584,14 @@ function resize(file, maxW, maxH, type) {
 }
 
 /* ---------- preview (mirrors the public page) ---------- */
+function globeIcon(size) {
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+  const a = { viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "aria-hidden": "true" };
+  for (const k in a) s.setAttribute(k, a[k]);
+  ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z", "M3 12h18", "M12 3c5 5 5 13 0 18c-5-5-5-13 0-18z"].forEach(d => {
+    const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); s.appendChild(p); });
+  return s;
+}
 function lum(hex) {
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
   return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
@@ -591,6 +616,7 @@ function renderPreview() {
   else prof.appendChild(h("div", { class: "ini", text: initials(p.name) }));
   prof.appendChild(h("h3", { text: p.name || "Your name" }));
   if (p.bio) prof.appendChild(h("p", { class: "bio", text: p.bio }));
+  if (validSite(p.website)) prof.appendChild(h("div", { class: "site" }, [globeIcon(18), "Website"]));
   pv.appendChild(prof);
 
   const ls = h("div", { class: "ls" });
@@ -620,6 +646,7 @@ async function publish() {
   // reveal every error before deciding
   document.querySelectorAll(".lk input").forEach(inp => { touched.add(inp.id); inp.dispatchEvent(new Event("blur")); });
   touched.add("name"); showNameErr();
+  touched.add("website"); cfg.profile.website = $("website").value = cfg.profile.website.trim(); showSiteErr();
   if (countErrors()) { refreshStatus(); const bad = document.querySelector("input.bad"); if (bad) bad.focus(); return; }
 
   saving = true; refreshStatus(); hideAlert();
@@ -645,7 +672,7 @@ async function publish() {
   }
 }
 
-function withIds(c) { c = clone(c); c.links = (c.links || []).map(l => ({ ...l, _id: ++uid, _new: false })); return c; }
+function withIds(c) { c = clone(c); c.profile = { website: "", ...c.profile }; c.links = (c.links || []).map(l => ({ ...l, _id: ++uid, _new: false })); return c; }
 
 /* ---------- start ---------- */
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
